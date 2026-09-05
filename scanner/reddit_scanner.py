@@ -179,6 +179,24 @@ def scan_reddit():
             market_snapshots[ticker] = snapshot
         except Exception:
             snapshot = None
+        if snapshot and snapshot.change_percent > 0:
+            market_direction = "BULLISH"
+        elif snapshot and snapshot.change_percent < 0:
+            market_direction = "BEARISH"
+        else:
+            market_direction = "NEUTRAL"
+        if snapshot:
+            absolute_change = abs(snapshot.change_percent)
+
+            if absolute_change >= 5 and snapshot.relative_volume >= 1.5:
+                market_strength = "STRONG"
+            elif absolute_change >= 2 and snapshot.relative_volume >= 1.0:
+                market_strength = "MODERATE"
+            else:
+                market_strength = "WEAK"
+        else:
+            market_strength = "NONE"
+    
         if snapshot:
             price_text = f"price=${snapshot.price:.2f} | "
             change_text = f"change={snapshot.change_percent:+.2f}% | "
@@ -196,6 +214,8 @@ def scan_reddit():
             f"{price_text}"
             f"{change_text}"
             f"{rvol_text}"
+            f"market={market_direction:<7} | "
+            f"strength={market_strength:<8} | "
             f"quality={sentiment_quality}"
         )
     print("\nTicker confidence scores:")
