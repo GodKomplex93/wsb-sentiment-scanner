@@ -19,7 +19,7 @@ def scan_reddit():
     bullish_counts = Counter()
     bearish_counts = Counter()
     sentiment_scores = Counter()
-
+    market_snapshots = {}
     print(f"Fetched {len(posts)} WSB posts")
 
     print("\nWSB posts with valid stock tickers:")
@@ -174,13 +174,28 @@ def scan_reddit():
             sentiment_quality = "WEAK"
         else:
             sentiment_quality = "NONE"
-
+        try:
+            snapshot = provider.get_market_snapshot(ticker)
+            market_snapshots[ticker] = snapshot
+        except Exception:
+            snapshot = None
+        if snapshot:
+            price_text = f"price=${snapshot.price:.2f} | "
+            change_text = f"change={snapshot.change_percent:+.2f}% | "
+            rvol_text = f"RVOL={snapshot.relative_volume:.2f}x | "
+        else:
+            price_text = "price=N/A | "
+            change_text = "change=N/A | "
+            rvol_text = "RVOL=N/A | "
         print(
             f"{ticker:6} "
             f"confidence={confidence_scores[ticker]:>3} | "
             f"direction={direction:<7} | "
             f"sentiment={sentiment_scores[ticker]:>3} | "
             f"votes={sentiment_volume:<2} | "
+            f"{price_text}"
+            f"{change_text}"
+            f"{rvol_text}"
             f"quality={sentiment_quality}"
         )
     print("\nTicker confidence scores:")
