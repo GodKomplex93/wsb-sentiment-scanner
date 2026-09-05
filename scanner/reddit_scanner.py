@@ -185,6 +185,12 @@ def scan_reddit():
             market_direction = "BEARISH"
         else:
             market_direction = "NEUTRAL"
+        if direction == "NEUTRAL" or market_direction == "NEUTRAL":
+            confirmation = "NEUTRAL"
+        elif direction == market_direction:
+            confirmation = "CONFIRMED"
+        else:
+            confirmation = "CONTRADICTED"
         if snapshot:
             absolute_change = abs(snapshot.change_percent)
 
@@ -216,6 +222,7 @@ def scan_reddit():
             f"{rvol_text}"
             f"market={market_direction:<7} | "
             f"strength={market_strength:<8} | "
+            f"confirmation={confirmation:<12} | "
             f"quality={sentiment_quality}"
         )
     print("\nTicker confidence scores:")
